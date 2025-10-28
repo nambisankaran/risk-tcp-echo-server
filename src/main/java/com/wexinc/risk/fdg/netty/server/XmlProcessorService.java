@@ -1,4 +1,4 @@
-package com.wexinc.risk.fdg.netty;
+package com.wexinc.risk.fdg.netty.server;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

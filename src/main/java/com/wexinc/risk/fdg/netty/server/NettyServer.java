@@ -1,4 +1,4 @@
-package com.wexinc.risk.fdg.netty;
+package com.wexinc.risk.fdg.netty.server;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;
@@ -18,12 +18,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.TrustManagerFactory;
-import java.io.File;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.security.KeyStore;
 
 @Component
 public class NettyServer {

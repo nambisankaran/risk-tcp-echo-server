@@ -1,4 +1,4 @@
-package com.wexinc.risk.fdg.netty;
+package com.wexinc.risk.fdg.netty.server;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
