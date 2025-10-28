@@ -1,6 +1,10 @@
 package com.wexinc.risk.fdg.netty;
 
 import com.wexinc.risk.fdg.netty.client.NettyClient;
+import com.wexinc.risk.fdg.netty.server.NettyServer;
+import com.wexinc.risk.fdg.netty.server.XmlProcessorService;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,11 +13,42 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class NettyClientTest {
     private static final Logger log = LoggerFactory.getLogger(NettyClientTest.class);
+    private static NettyServer server;
+
+    @BeforeAll
+    public static void setUp() throws Exception {
+        log.info("Starting Netty server for testing...");
+        // Create and start the server
+        XmlProcessorService processorService = new XmlProcessorService();
+        server = new NettyServer(processorService);
+        // Manually set configuration values since we're not in a Spring context
+        server.setPort(5000);
+        server.setFraming("length-prefix");
+        server.setMaxMessageBytes(5000000);
+        server.setSslEnabled(false);
+        server.setDelimiter("</Transaction>");
+        server.start();
+        log.info("Netty server started successfully");
+    }
+
+    @AfterAll
+    public static void tearDown() {
+        log.info("Stopping Netty server...");
+        if (server != null) {
+            server.stop();
+        }
+        log.info("Netty server stopped");
+    }
 
     @Test
     public void testClientConnection() throws Exception {
         // Create client
         NettyClient client = new NettyClient("localhost", 5000);
+        // Configure client for testing
+        client.setFraming("length-prefix");
+        client.setMaxMessageBytes(5000000);
+        client.setDelimiter("</Transaction>");
+
 
         // Sample XML message
         String xmlMessage = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
@@ -40,7 +75,11 @@ public class NettyClientTest {
 
     @Test
     public void testAsyncClient() throws Exception {
-        NettyClient client = new NettyClient();
+        NettyClient client = new NettyClient("localhost", 5000);
+        // Configure client for testing
+        client.setFraming("length-prefix");
+        client.setDelimiter("</Transaction>");
+        client.setMaxMessageBytes(5000000);
 
         String xmlMessage = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
                 "<Transaction>\n" +

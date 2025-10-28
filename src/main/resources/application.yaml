@@ -10,7 +10,7 @@ mci:
   tcp:
     port: 5000
     host: localhost                 # client only
-    framing: length-prefix     # length-prefix | delimiter
+    framing: delimiter     # length-prefix | delimiter
     delimiter: "</IRIS>"
     max-message-bytes: 5_000_000
     ssl:

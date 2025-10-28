@@ -23,32 +23,33 @@ import jakarta.annotation.PostConstruct;
 public class NettyServer {
     private static final Logger log = LoggerFactory.getLogger(NettyServer.class);
 
+
     @Value("${mci.tcp.port:5000}")
-    private int port;
+    public int port;
 
     @Value("${mci.tcp.framing:length-prefix}")
-    private String framing;
+    public String framing;
 
     @Value("${mci.tcp.delimiter:</Transaction>}")
-    private String delimiter;
+    public String delimiter;
 
     @Value("${mci.tcp.max-message-bytes:5000000}")
-    private int maxMessageBytes;
+    public int maxMessageBytes;
 
     @Value("${mci.tcp.ssl.enabled:false}")
-    private boolean sslEnabled;
+    public boolean sslEnabled;
 
     @Value("${mci.tcp.ssl.cert-file:}")
-    private Resource certFile;
+    Resource certFile;
 
     @Value("${mci.tcp.ssl.key-file:}")
-    private Resource keyFile;
+    Resource keyFile;
 
     @Value("${mci.tcp.ssl.trust-cert-file:}")
-    private Resource trustCertFile;
+    Resource trustCertFile;
 
     @Value("${mci.tcp.ssl.client-auth:NEED}")
-    private String clientAuthMode;
+    String clientAuthMode;
 
     private final XmlProcessorService processor;
 
@@ -141,4 +142,45 @@ public class NettyServer {
             log.info("Netty server stopped");
         }
     }
+
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    public String getFraming() {
+        return framing;
+    }
+
+    public void setFraming(String framing) {
+        this.framing = framing;
+    }
+
+    public String getDelimiter() {
+        return delimiter;
+    }
+
+    public void setDelimiter(String delimiter) {
+        this.delimiter = delimiter;
+    }
+
+    public int getMaxMessageBytes() {
+        return maxMessageBytes;
+    }
+
+    public void setMaxMessageBytes(int maxMessageBytes) {
+        this.maxMessageBytes = maxMessageBytes;
+    }
+
+    public boolean isSslEnabled() {
+        return sslEnabled;
+    }
+
+    public void setSslEnabled(boolean sslEnabled) {
+        this.sslEnabled = sslEnabled;
+    }
+
 }

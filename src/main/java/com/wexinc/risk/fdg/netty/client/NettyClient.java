@@ -28,22 +28,22 @@ public class NettyClient {
     private static final Logger log = LoggerFactory.getLogger(NettyClient.class);
 
     @Value("${mci.tcp.port:5000}")
-    private int port;
+    public int port;
 
     @Value("${mci.tcp.framing:length-prefix}")
-    private String framing;
+    public String framing;
 
     @Value("${mci.tcp.delimiter:</IRIS>}")
-    private String delimiter;
+    public String delimiter;
 
     @Value("${mci.tcp.host:localhost}")
-    private String host;
+    public String host;
 
     @Value("${mci.tcp.max-message-bytes:5000000}")
-    private int maxMessageBytes;
+    public int maxMessageBytes;
 
     @Value("${mci.tcp.ssl.enabled:false}")
-    private boolean sslEnabled;
+    public boolean sslEnabled;
 
     @Value("${mci.tcp.ssl.cert-file:}")
     private Resource certFile;
@@ -278,5 +278,41 @@ public class NettyClient {
 
     public String getFraming() {
         return framing;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    public void setFraming(String framing) {
+        this.framing = framing;
+    }
+
+    public String getDelimiter() {
+        return delimiter;
+    }
+
+    public void setDelimiter(String delimiter) {
+        this.delimiter = delimiter;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
+    }
+
+    public int getMaxMessageBytes() {
+        return maxMessageBytes;
+    }
+
+    public void setMaxMessageBytes(int maxMessageBytes) {
+        this.maxMessageBytes = maxMessageBytes;
+    }
+
+    public boolean isSslEnabled() {
+        return sslEnabled;
+    }
+
+    public void setSslEnabled(boolean sslEnabled) {
+        this.sslEnabled = sslEnabled;
     }
 }
