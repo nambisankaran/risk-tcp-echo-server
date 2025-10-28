@@ -1,0 +1,20 @@
+server:
+  port: 8080                 # embedded Tomcat for admin/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+mci:
+  tcp:
+    port: 5000
+    framing: length-prefix     # length-prefix | delimiter
+    delimiter: "</IRIS>"
+    max-message-bytes: 5_000_000
+    ssl:
+      enabled: false
+      cert-file: classpath:certs/server.crt   # or filesystem path
+      key-file: classpath:certs/server.key    # or filesystem path
+      trust-cert-file: classpath:certs/ca.crt # CA used to validate client certs
+      client-auth: NEED                         # NONE | WANT | NEED
