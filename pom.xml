@@ -101,6 +101,7 @@
 				</configuration>
 			</plugin>
 		</plugins>
+		<finalName>fdg-netty</finalName>
 	</build>
 
 </project>
