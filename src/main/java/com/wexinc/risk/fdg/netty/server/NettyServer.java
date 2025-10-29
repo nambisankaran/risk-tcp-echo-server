@@ -11,6 +11,8 @@ import io.netty.handler.ssl.ClientAuth;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import jakarta.annotation.PreDestroy;
+import lombok.Getter;
+import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +21,8 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 
+@Getter
+@Setter
 @Component
 public class NettyServer {
     private static final Logger log = LoggerFactory.getLogger(NettyServer.class);
@@ -142,45 +146,4 @@ public class NettyServer {
             log.info("Netty server stopped");
         }
     }
-
-    public int getPort() {
-        return port;
-    }
-
-    public void setPort(int port) {
-        this.port = port;
-    }
-
-    public String getFraming() {
-        return framing;
-    }
-
-    public void setFraming(String framing) {
-        this.framing = framing;
-    }
-
-    public String getDelimiter() {
-        return delimiter;
-    }
-
-    public void setDelimiter(String delimiter) {
-        this.delimiter = delimiter;
-    }
-
-    public int getMaxMessageBytes() {
-        return maxMessageBytes;
-    }
-
-    public void setMaxMessageBytes(int maxMessageBytes) {
-        this.maxMessageBytes = maxMessageBytes;
-    }
-
-    public boolean isSslEnabled() {
-        return sslEnabled;
-    }
-
-    public void setSslEnabled(boolean sslEnabled) {
-        this.sslEnabled = sslEnabled;
-    }
-
 }
