@@ -3,6 +3,7 @@ package com.wexinc.risk.fdg.netty;
 import com.wexinc.risk.fdg.netty.client.NettyClient;
 import com.wexinc.risk.fdg.netty.server.NettyServer;
 import com.wexinc.risk.fdg.netty.server.XmlProcessorService;
+import com.wexinc.risk.fdg.services.EchoService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ public class NettyClientTest {
     public static void setUp() throws Exception {
         log.info("Starting Netty server for testing...");
         // Create and start the server
-        XmlProcessorService processorService = new XmlProcessorService();
+        EchoService echoService = new EchoService();
+        XmlProcessorService processorService = new XmlProcessorService(echoService);
         server = new NettyServer(processorService);
         // Manually set configuration values since we're not in a Spring context
         server.setPort(5000);
