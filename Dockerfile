@@ -23,7 +23,7 @@ RUN apk add --no-cache wget
 RUN addgroup -S wexuser && adduser -S wex -G wexuser
 
 # Copy the built JAR from build stage
-COPY --from=build /app/target/fdg-netty-server.jar app.jar
+COPY --from=build /app/target/netty-tcp-server.jar  app.jar
 
 # Change ownership to wex user
 RUN chown wex:wexuser app.jar
