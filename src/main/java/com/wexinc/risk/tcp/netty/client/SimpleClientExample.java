@@ -1,4 +1,4 @@
-package com.wexinc.risk.fdg.netty.client;
+package com.wexinc.risk.tcp.netty.client;
 
 import io.netty.bootstrap.Bootstrap;
 import io.netty.buffer.ByteBuf;

@@ -1,4 +1,4 @@
-package com.wexinc.risk.fdg.netty.server;
+package com.wexinc.risk.tcp.netty.server;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.*;

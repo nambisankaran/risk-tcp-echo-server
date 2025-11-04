@@ -1,9 +1,9 @@
-package com.wexinc.risk.fdg.netty;
+package com.wexinc.risk.tcp.netty;
 
-import com.wexinc.risk.fdg.netty.client.NettyClient;
-import com.wexinc.risk.fdg.netty.server.NettyServer;
-import com.wexinc.risk.fdg.netty.server.XmlProcessorService;
-import com.wexinc.risk.fdg.services.EchoService;
+import com.wexinc.risk.tcp.netty.client.NettyClient;
+import com.wexinc.risk.tcp.netty.server.NettyServer;
+import com.wexinc.risk.tcp.netty.server.XmlProcessorService;
+import com.wexinc.risk.tcp.services.EchoService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

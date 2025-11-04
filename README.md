@@ -144,5 +144,5 @@ Spring Boot property names can be converted to environment variables:
 
 For client usage examples and detailed API documentation, see:
 - [CLIENT_USAGE.md](CLIENT_USAGE.md)
-- [netty/README.md](src/main/java/com/wexinc/risk/fdg/netty/README.md)
+- [netty/README.md](src/main/java/com/wexinc/risk/tcp/netty/README.md)
 

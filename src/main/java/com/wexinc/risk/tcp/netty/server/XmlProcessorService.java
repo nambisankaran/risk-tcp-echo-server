@@ -1,6 +1,6 @@
-package com.wexinc.risk.fdg.netty.server;
+package com.wexinc.risk.tcp.netty.server;
 
-import com.wexinc.risk.fdg.services.EchoService;
+import com.wexinc.risk.tcp.services.EchoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

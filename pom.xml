@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.wexinc.risk</groupId>
-	<artifactId>fdg-netty</artifactId>
+	<artifactId>netty-tcp-echo</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>fdg-netty</name>
-	<description>FDG using Netty</description>
+	<name>netty tcp echo server</name>
+	<description>TCP echo server using Netty</description>
 
 	<properties>
 		<java.version>21</java.version>
@@ -109,10 +109,10 @@
 					</descriptorRefs>
 					<archive>
 						<manifest>
-							<mainClass>com.wexinc.risk.fdg.netty.client.SimpleClientExample</mainClass>
+							<mainClass>com.wexinc.risk.tcp.netty.client.SimpleClientExample</mainClass>
 						</manifest>
 					</archive>
-					<finalName>fdg-netty-client</finalName>
+					<finalName>netty-tcp-client</finalName>
 					<appendAssemblyId>false</appendAssemblyId>
 				</configuration>
 				<executions>
@@ -126,7 +126,7 @@
 				</executions>
 			</plugin>
 		</plugins>
-		<finalName>fdg-netty-server</finalName>
+		<finalName>netty-tcp-server</finalName>
 	</build>
 
 </project>
