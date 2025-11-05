@@ -617,83 +617,140 @@ public class NettyClient {
         AtomicBoolean shutdownReceived = new AtomicBoolean(false);
         BlockingQueue<String> responseQueue = new LinkedBlockingQueue<>();
         
+        String message = "<IRIS></IRIS>";
+        int totalMessages = iterations;
+        int sentCount = 0;
+        int maxReconnectAttempts = 5;
+        int reconnectDelaySeconds = 3;
+        
         try {
-            log.info("Connecting to {}:{} (sync mode)", host, port);
+            Channel channel = null;
+            boolean allMessagesSent = false;
             
-            Channel channel = client.connectSync((shutdownMessage) -> {
-                log.info("Shutdown signal received from server, stopping message sending");
-                shutdownReceived.set(true);
-            }, responseQueue, 10);
-            
-            log.info("Connected successfully");
-            
-            String message = "<IRIS></IRIS>";
-            int totalMessages = iterations;
-            int sentCount = 0;
-            
-            log.info("Sending {} messages...", totalMessages);
-            for (int i = 1; i <= totalMessages; i++) {
-                // Check for shutdown signal before sending each message
-                if (shutdownReceived.get()) {
-                    log.info("Shutdown signal received, stopping after {} messages", sentCount);
-                    break;
-                }
-                
-                // Check if channel is still active
-                if (!channel.isActive()) {
-                    log.warn("Channel closed by server, stopping after {} messages", sentCount);
-                    break;
-                }
-                
+            // Main loop: connect, send messages, handle disconnects and reconnect
+            while (!shutdownReceived.get() && !allMessagesSent && sentCount < totalMessages) {
                 try {
-                    client.sendSync(channel, message, responseQueue, 6);
-                    sentCount++;
-                    if (sentCount % 100 == 0) {
-                        log.info("Sent {} messages", sentCount);
+                    // Connect or reconnect
+                    if (channel == null || !channel.isActive()) {
+                        if (channel != null && !channel.isActive()) {
+                            log.warn("Channel closed by server. Attempting to reconnect...");
+                        }
+                        
+                        log.info("Connecting to {}:{} (sync mode)", host, port);
+                        channel = client.connectSync((shutdownMessage) -> {
+                            log.info("Shutdown signal received from server, stopping message sending");
+                            shutdownReceived.set(true);
+                        }, responseQueue, 10);
+                        log.info("Connected successfully");
+                        
+                        // Reset reconnect attempts on successful connection
+                        maxReconnectAttempts = 5;
                     }
+                    
+                    // Send remaining messages
+                    log.info("Sending messages (starting from {} of {})...", sentCount + 1, totalMessages);
+                    for (int i = sentCount + 1; i <= totalMessages; i++) {
+                        // Check for shutdown signal before sending each message
+                        if (shutdownReceived.get()) {
+                            log.info("Shutdown signal received, stopping after {} messages", sentCount);
+                            break;
+                        }
+                        
+                        // Check if channel is still active
+                        if (!channel.isActive()) {
+                            log.warn("Channel closed during sending (message {}), will reconnect", i);
+                            channel = null; // Force reconnection on next iteration
+                            break;
+                        }
+                        
+                        try {
+                            client.sendSync(channel, message, responseQueue, 6);
+                            sentCount++;
+                            if (sentCount % 100 == 0) {
+                                log.info("Sent {} messages", sentCount);
+                            }
+                        } catch (Exception e) {
+                            log.error("Error sending message {}: {}", i, e.getMessage());
+                            // If channel is closed or connection lost, mark for reconnection
+                            if (!channel.isActive()) {
+                                log.warn("Channel became inactive, will reconnect");
+                                channel = null;
+                                break;
+                            }
+                        }
+                        
+                        // Check again after sending (in case shutdown was received during send)
+                        if (shutdownReceived.get()) {
+                            log.info("Shutdown signal received, stopping after {} messages", sentCount);
+                            break;
+                        }
+                    }
+                    
+                    // Check if all messages have been sent
+                    if (sentCount >= totalMessages) {
+                        allMessagesSent = true;
+                        log.info("Successfully sent all {} messages", sentCount);
+                    }
+                    
+                    // If we're still connected and all messages sent, wait for server messages
+                    if (allMessagesSent && channel != null && channel.isActive() && !shutdownReceived.get()) {
+                        log.info("Waiting indefinitely for messages from server...");
+                        while (channel.isActive() && !shutdownReceived.get()) {
+                            try {
+                                // Wait for messages from the server (non-blocking check)
+                                String serverMessage = responseQueue.poll(1, TimeUnit.SECONDS);
+                                if (serverMessage != null && !isShutdownMessage(serverMessage)) {
+                                    log.info("Received message from server: {}", serverMessage);
+                                    parseAndPrintHostname(serverMessage);
+                                }
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                                log.warn("Interrupted while waiting for messages");
+                                break;
+                            }
+                        }
+                    }
+                    
                 } catch (Exception e) {
-                    log.error("Error sending message {}: {}", i, e.getMessage());
-                    // If channel is closed or connection lost, stop sending
-                    if (!channel.isActive()) {
-                        log.warn("Channel became inactive, stopping after {} messages", sentCount);
+                    log.error("Connection error: {}", e.getMessage());
+                    channel = null; // Mark channel for reconnection
+                    
+                    // Attempt reconnection if we haven't exceeded max attempts
+                    if (maxReconnectAttempts > 0 && !shutdownReceived.get()) {
+                        maxReconnectAttempts--;
+                        log.info("Waiting {} seconds before reconnect attempt ({} attempts remaining)...", 
+                                reconnectDelaySeconds, maxReconnectAttempts);
+                        try {
+                            Thread.sleep(reconnectDelaySeconds * 1000L);
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            log.warn("Interrupted while waiting to reconnect");
+                            break;
+                        }
+                    } else if (maxReconnectAttempts <= 0) {
+                        log.error("Max reconnection attempts exceeded. Exiting.");
                         break;
                     }
                 }
-                
-                // Check again after sending (in case shutdown was received during send)
-                if (shutdownReceived.get()) {
-                    log.info("Shutdown signal received, stopping after {} messages", sentCount);
-                    break;
-                }
             }
             
+            // Final status
             if (shutdownReceived.get()) {
                 log.info("Gracefully stopped after receiving shutdown signal. Sent {} messages", sentCount);
+            } else if (!allMessagesSent) {
+                log.warn("Stopped sending. Sent {} out of {} messages", sentCount, totalMessages);
             } else {
-                log.info("Successfully sent {} messages", sentCount);
+                log.info("Successfully completed all {} messages", sentCount);
             }
             
-            // Wait indefinitely for messages from the server
-            log.info("Waiting indefinitely for messages from server...");
-            while (channel.isActive() && !shutdownReceived.get()) {
+            // Clean up connection if still active
+            if (channel != null && channel.isActive()) {
+                log.info("Closing connection...");
                 try {
-                    // Wait for messages from the server (non-blocking check)
-                    String serverMessage = responseQueue.poll(1, TimeUnit.SECONDS);
-                    if (serverMessage != null && !isShutdownMessage(serverMessage)) {
-                        log.info("Received message from server: {}", serverMessage);
-                        parseAndPrintHostname(serverMessage);
-                    }
+                    channel.close().sync();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    log.warn("Interrupted while waiting for messages");
-                    break;
                 }
-            }
-            
-            if (shutdownReceived.get()) {
-                log.info("Shutdown signal received, exiting");
-            } else if (!channel.isActive()) {
-                log.info("Channel closed by server, exiting");
             }
             
         } catch (Exception e) {
@@ -708,4 +765,4 @@ public class NettyClient {
         }
     }
 
-   }
+}
