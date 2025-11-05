@@ -488,27 +488,31 @@ public class NettyClient {
     }
 
     /**
-     * Main method to send 1000 messages in the format &lt;IRIS&gt;&lt;/IRIS&gt;
+     * Main method to send messages in the format &lt;IRIS&gt;&lt;/IRIS&gt;
      * Handles graceful shutdown messages from the server
-     * Usage: java NettyClient [host] [port] [sync|async]
-     * Default: localhost 5000 async
+     * Usage: java NettyClient [host] [port] [sync|async] [iterations]
+     * Default: localhost 5000 sync 1000
      */
     public static void main(String[] args) {
         String host = args.length > 0 ? args[0] : "localhost";
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 5000;
-        String mode = args.length > 2 ? args[2].toLowerCase() : "async";
+        String mode = args.length > 2 ? args[2].toLowerCase() : "sync";
+        int iterations = args.length > 3 ? Integer.parseInt(args[3]) : 1000;
         
         if ("sync".equals(mode)) {
-            mainSync(host, port);
+            mainSync(host, port, iterations);
         } else {
-            mainAsync(host, port);
+            mainAsync(host, port, iterations);
         }
     }
 
     /**
      * Main method using asynchronous connect() and send() methods
+     * @param host the server host
+     * @param port the server port
+     * @param iterations number of messages to send
      */
-    private static void mainAsync(String host, int port) {
+    private static void mainAsync(String host, int port, int iterations) {
         NettyClient client = new NettyClient(host, port);
         AtomicBoolean shutdownReceived = new AtomicBoolean(false);
         BlockingQueue<String> responseQueue = new LinkedBlockingQueue<>();
@@ -522,7 +526,7 @@ public class NettyClient {
             log.info("Connected successfully");
             
             String message = "<IRIS></IRIS>";
-            int totalMessages = 1000;
+            int totalMessages = iterations;
             int sentCount = 0;
             
             log.info("Sending {} messages...", totalMessages);
@@ -604,8 +608,11 @@ public class NettyClient {
 
     /**
      * Main method using synchronous connectSync() and sendSync() methods
+     * @param host the server host
+     * @param port the server port
+     * @param iterations number of messages to send
      */
-    private static void mainSync(String host, int port) {
+    private static void mainSync(String host, int port, int iterations) {
         NettyClient client = new NettyClient(host, port);
         AtomicBoolean shutdownReceived = new AtomicBoolean(false);
         BlockingQueue<String> responseQueue = new LinkedBlockingQueue<>();
@@ -621,7 +628,7 @@ public class NettyClient {
             log.info("Connected successfully");
             
             String message = "<IRIS></IRIS>";
-            int totalMessages = 1000;
+            int totalMessages = iterations;
             int sentCount = 0;
             
             log.info("Sending {} messages...", totalMessages);

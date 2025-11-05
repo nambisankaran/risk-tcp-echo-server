@@ -36,17 +36,13 @@
 
         <!-- Netty -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-reactor-netty</artifactId>
-        </dependency>
-        <!-- <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-all</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-handler</artifactId>
-        </dependency> -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-reactor-netty</artifactId>
+        </dependency>
 
         <!-- XML parsing -->
         <dependency>
@@ -104,16 +100,16 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
-					<descriptorRefs>
-						<descriptorRef>jar-with-dependencies</descriptorRef>
-					</descriptorRefs>
-					<archive>
-						<manifest>
-							<mainClass>com.wexinc.risk.tcp.netty.client.SimpleClientExample</mainClass>
-						</manifest>
-					</archive>
+					<descriptors>
+						<descriptor>src/assembly/client.xml</descriptor>
+					</descriptors>
 					<finalName>netty-tcp-client</finalName>
 					<appendAssemblyId>false</appendAssemblyId>
+					<archive>
+						<manifest>
+							<mainClass>com.wexinc.risk.tcp.netty.client.NettyClient</mainClass>
+						</manifest>
+					</archive>
 				</configuration>
 				<executions>
 					<execution>
