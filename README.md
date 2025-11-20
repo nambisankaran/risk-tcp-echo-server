@@ -1,6 +1,6 @@
-# FDG Netty Gateway
+# TCP Echo Server
 
-FDG (Fraud Detection Gateway) using Netty - A Spring Boot application that provides a TCP server using Netty for fraud detection gateway operations.
+TCP echo server - A Spring Boot application that provides a TCP server using Netty
 
 ## Description
 
@@ -32,7 +32,7 @@ mvn clean package
 
 The executable JAR will be created in the `target/` directory:
 ```
-target/fdg-netty.jar
+target/netty-tcp-server.jar
 ```
 
 ### Running Tests
@@ -44,7 +44,7 @@ target/fdg-netty.jar
 ## Running the Application Locally
 
 ```bash
-java -jar target/fdg-netty.jar
+java -jar target/netty-tcp-server.jar
 ```
 
 Or using Maven:
@@ -60,7 +60,7 @@ Or using Maven:
 Build the Docker image with:
 
 ```bash
-docker build -t fdg-netty .
+docker build -t netty-tcp .
 ```
 
 ### Running the Docker Container
@@ -68,7 +68,7 @@ docker build -t fdg-netty .
 Run the container with port mappings:
 
 ```bash
-docker run -p 8080:8080 -p 5000:5000 fdg-netty
+docker run -p 8080:8080 -p 5000:5000 netty-tcp
 ```
 
 ### Running with SSL/TLS Certificates
@@ -83,7 +83,7 @@ docker run -p 8080:8080 -p 5000:5000 \
   -e mci.tcp.ssl.key-file=/app/certs/server.key \
   -e mci.tcp.ssl.trust-cert-file=/app/certs/ca.crt \
   -e mci.tcp.ssl.client-auth=NEED \
-  fdg-netty
+  netty-tcp
 ```
 
 ### Running with Custom Configuration
@@ -95,7 +95,7 @@ docker run -p 8080:8080 -p 5000:5000 \
   -e mci.tcp.port=6000 \
   -e mci.tcp.framing=length-prefix \
   -e mci.tcp.max-message-bytes=10000000 \
-  fdg-netty
+  netty-tcp
 ```
 
 ## Configuration

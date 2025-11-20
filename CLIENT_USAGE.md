@@ -1,6 +1,6 @@
 # Netty Client Usage Guide
 
-This document describes how to use the Netty TCP client to communicate with the FDG Netty Server.
+This document describes how to use the Netty TCP client to communicate with the Netty TCP Server.
 
 ## Overview
 
@@ -224,14 +224,14 @@ A simple interactive client is provided for manual testing:
 mvn spring-boot:run
 
 # In another terminal, run the client
-mvn exec:java -Dexec.mainClass="com.wexinc.risk.fdg.netty.client.SimpleClientExample" -Dexec.args="localhost 5000"
+mvn exec:java -Dexec.mainClass="com.wexinc.risk.tcp.netty.client.SimpleClientExample" -Dexec.args="localhost 5000"
 ```
 
 Or after building:
 
 ```bash
 java -cp target/fdg-netty-0.0.1-SNAPSHOT.jar:target/lib/* \
-  com.wexinc.risk.fdg.netty.client.SimpleClientExample localhost 5000
+  com.wexinc.risk.tcp.netty.client.SimpleClientExample localhost 5000
 ```
 
 The client will prompt you to enter XML messages. Press Enter without typing to send a sample message, or type 'quit' to exit.
