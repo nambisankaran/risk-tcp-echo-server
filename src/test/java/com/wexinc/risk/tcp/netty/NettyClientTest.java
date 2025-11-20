@@ -68,7 +68,7 @@ public class NettyClientTest {
             log.info("Received response: {}", response);
 
             assertNotNull(response);
-            assertTrue(response.contains("Response"));
+            assertTrue(response.contains("Transaction"));
         } catch (Exception e) {
             log.error("Failed to send/receive message", e);
             throw e;
